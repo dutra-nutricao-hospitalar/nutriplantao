@@ -28,7 +28,7 @@ h1,h2,h3{font-family:"Montserrat",system-ui,sans-serif;font-weight:500}h1{font-s
 .o.on{background:var(--p);color:var(--pt);border-color:var(--p);font-weight:700}
 .iw{display:flex;align-items:center;gap:6px}
 .iw i{font-style:normal;color:var(--m);white-space:nowrap}
-input,textarea{width:100%;padding:12px 16px;border:0;border-radius:999px;background:#fff;color:#1b2430;font:inherit}textarea{border-radius:18px}
+input,textarea,select{width:100%;padding:12px 16px;border:0;border-radius:999px;background:#fff;color:#1b2430;font:inherit}textarea{border-radius:18px}
 .nav{display:flex;gap:8px;position:sticky;bottom:0;padding:10px 0;background:var(--bg)}
 button.pri,.nav button{flex:1;min-height:48px;border-radius:10px;border:1.5px solid var(--p);background:var(--c);color:var(--p);font:inherit;font-weight:700;padding:8px 12px}
 button.pri,.nav .pri{background:var(--p);color:var(--pt)}
@@ -86,7 +86,7 @@ const R=(id,l,c="")=>`<div class="res ${c}" onclick="this.classList.toggle('open
 // ---------- esquema ----------
 const Cf=(k,l,v,d)=>({k,l,t:"c",v,d});
 const B=[
-{id:"id1",w:"Identificação do paciente",t:"Identificação",ra:1,r:()=>R("idade","Idade no atendimento"),f:[{k:"nome",l:"Nome do paciente",t:"text"},{k:"dn",l:"Data de nascimento",t:"date"},{k:"sexo",l:"Sexo",t:"rad",o:["Feminino","Masculino","Não informado"]},Cf("idade","Idade",()=>CC.idade()[0])]},
+{id:"id1",w:"Identificação do paciente",t:"Identificação",ra:1,r:()=>R("idade","Idade no atendimento"),f:[{k:"nome",l:"Nome do paciente",t:"text"},{k:"dn",l:"Data de nascimento",t:"date"},{k:"sexo",l:"Sexo",t:"rad",o:["Feminino","Masculino","Não informado"]},{k:"raca",l:"Raça/cor",t:"select",o:["Branca","Preta","Parda","Amarela","Indígena"]},Cf("idade","Idade",()=>CC.idade()[0])]},
 {id:"id2",w:"Dados do atendimento",t:"Dados do atendimento",f:[{k:"pront",l:"Prontuário",t:"text"},{k:"atend",l:"Número do atendimento",t:"text"},{k:"unid",l:"Unidade",t:"text"},{k:"leito",l:"Leito",t:"text"},{k:"dh",l:"Data e hora do atendimento",t:"datetime-local"}]},
 {id:"cli",w:"Quadro clínico",t:"Quadro clínico",f:[{k:"hip",l:"Hipótese diagnóstica",t:"ta",r:4},{k:"com",l:"Comorbidades associadas",t:"multi",o:["Diabetes","HAS","Dislipidemia","Doença renal","Doença hepática","Doença neurodegenerativa","Outra"]},{k:"comO",l:"Outra comorbidade — qual?",t:"text",d:v=>(v.com||[]).includes("Outra")}]},
 {id:"ali",w:"Alimentação e sintomas",t:"Alimentação e sintomas",f:[
@@ -128,6 +128,7 @@ const ST=()=>MODES[S.mode].s;
 // ---------- campos ----------
 const LB=f=>f.g?f.g+" — "+L[f.g]:f.l,OL=o=>L[o]?o+" — "+L[o]:o;
 function fh(f){if(f.t==="c"||f.t==="h"||(f.d&&!f.d(V)))return"";const k=f.k,x=V[k]??"",lb=LB(f);
+if(f.t==="select")return `<label class="g"><span class="q">${lb}</span><select onchange="V.${k}=this.value;upd()"><option value="">Selecione</option>${f.o.map(o=>`<option${x===o?" selected":""}>${E(o)}</option>`).join("")}</select></label>`;
 if(f.t==="rad")return`<div class="g"><span class="q">${lb}</span><div class="ops">${f.o.map((o,i)=>`<button class="o${x===o?" on":""}" onclick="pk('${k}',${i})">${OL(o)}</button>`).join("")}</div></div>`;
 if(f.t==="multi")return`<div class="g"><span class="q">${lb}</span><div class="ops">${f.o.map((o,i)=>`<button class="o${(V[k]||[]).includes(o)?" on":""}" onclick="mt('${k}',${i})">${o}</button>`).join("")}</div></div>`;
 const inp=f.t==="ta"?`<textarea rows="${f.r||3}" oninput="V.${k}=this.value;upd()">${E(x)}</textarea>`:`<input ${f.t==="num"?'type="text" inputmode="decimal"':'type="'+f.t+'"'} value="${E(x)}" oninput="V.${k}=this.value;upd()">`;
@@ -195,7 +196,7 @@ ${hist()}
 <p class="sm">Cada atendimento é salvo automaticamente a cada alteração, somente neste navegador e aparelho; use um aparelho de uso exclusivo do profissional.</p>`}
 function demo(){start("both");Object.assign(V,{nome:"Maria Exemplo da Silva (fictício)",dn:"1952-02-10",pront:"0000000",atend:"0000000",unid:"Clínica médica (exemplo)",leito:"AZUL-00",hip:"Pneumonia (exemplo)",com:["Diabetes","HAS"],dent:"Incompleta",prot:"Sim",mast:"Sem alterações",deg:"Sem queixas",ale:"Não",tgi:"Não",ape:"Diminuído",eva:"Normal",via:["Oral","SNE — sonda nasoenteral"],lpp:"Ausente",diu:"Normal",sed:"Não",vm:"Não",dv:"Não",ph:"66",pa:"60",per:"3 meses",est:"1,60",estO:"ARE",cb:"26",cp:"29",q2:"Sim",q3:"Sim",q4:"Não",ns:2,nsC:true,ng:1,ngC:true,bic:"Preservado",bit:"Preservado",omb:"Depletado",abd:"Preservado",asc:"Ausente",ede:"Presente",edeL:"Membros inferiores",dx:"Desnutrição moderada",dxC:true,pw:"pa",kk:"25",gk:"1,2",cond:"Dieta oral fracionada + terapia nutricional enteral complementar (exemplo)."});S.notes.push({b:"cli",t:"Anotação de exemplo longa: paciente refere náuseas após as refeições principais, aceita melhor preparações pastosas e líquidos frios; familiar relata redução progressiva do apetite nas últimas duas semanas. Orientada quanto ao fracionamento da dieta. Reavaliar tolerância em 48 horas."});rn()}
 function bnr(id){let h="";if(S.imp&&id==="id1")h+=`<div class="res w">Dados importados de <b>${E(S.imp)}</b>. Revise e altere o que for preciso.</div>`;if(S.mode!=="both"&&id==="id1")h+=`<button class="pri" style="width:100%" onclick="srch()">Buscar paciente e importar dados</button>`;if(S.mode==="both"&&(id==="cli"||id==="ant")){const n=nr();h+=`<div class="res"><b>Triagem concluída: ${E(n.lb)}</b>${n.tot!=null?"Escore "+n.tot+". ":""}Identificação, peso, estatura e resultado da NRS-2002 já foram trazidos. Revise e edite.</div>`}if(id==="nec")h+=`<div class="sm">Seção opcional: em branco, a ficha é gerada normalmente, sem valores.</div>`;return h}
-const IDK=["nome","dn","sexo","pront","atend","unid","leito"],TK=["pa","paT","est","estO","estM","ph","phT","per"];
+const IDK=["nome","dn","sexo","raca","pront","atend","unid","leito"],TK=["pa","paT","est","estO","estM","ph","phT","per"];
 function srch(){ov(`<h3>Buscar paciente</h3><input id="sq" placeholder="Nome, prontuário ou leito" oninput="sl(this.value)"><div id="sr"></div>`);sl("")}
 function sl(q){const h=(LS.g("tan_hist")||[]).filter(r=>r.id!==S.id&&(r.v.nome||r.v.pront||r.v.leito)&&[r.v.nome,r.v.pront,r.v.leito].join(" ").toLowerCase().includes(q.toLowerCase()));$("#sr").innerHTML=h.length?h.map(r=>`<div class="nn"><b>${E(r.v.nome||"Sem nome")}</b> · Leito ${E(r.v.leito||"—")} · Pront. ${E(r.v.pront||"—")}<div class="sm">${MODES[r.mode].n}</div><button class="o on" onclick="imp('${r.id}')">Importar dados</button></div>`).join(""):'<div class="sm">Nenhum paciente encontrado.</div>'}
 function imp(id){const r=(LS.g("tan_hist")||[]).find(x=>x.id===id);if(!r)return;const ks=S.mode==="tri"?IDK.concat(TK):Object.keys(r.v).filter(k=>!["dh","dxC","cond","obs"].includes(k));ks.forEach(k=>{if(r.v[k]!=null)V[k]=JSON.parse(JSON.stringify(r.v[k]))});S.imp=r.v.nome||"paciente";ov();rn();scrollTo(0,0)}
